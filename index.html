@@ -90,6 +90,7 @@
         <li><a href="#highlight">Video</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="faq.html">FAQ</a></li>
+        <li><a href="#feedback">Feedback</a></li>
         <li><a href="https://bassetworks.itch.io/basset-motion">Download</a></li>
       </ul>
     </nav>
@@ -210,7 +211,45 @@
   <div class="wrap">
     <h2>Free, and yours to keep</h2>
     <p>Basset Motion is free to download, use and share for personal or commercial work, for as long as you like. There's no trial, no watermark, no license key, no account, no activation, and nothing that can expire. Donations are welcome but never required. If you'd like to support the project, you can do that on <a href="https://ko-fi.com/bassetworks">Ko-fi</a>.</p>
-    <p>Have a question or want to share what you've made? <a href="https://www.facebook.com/groups/1762892151487677">Join the Basset Motion community on Facebook</a>.</p>
+    <p>Have a question or want to share what you've made? <a href="https://www.facebook.com/groups/1762892151487677">Join the Basset Motion community on Facebook</a>, or <a href="#feedback">send a note with the feedback form</a>.</p>
+  </div>
+</section>
+
+<section id="feedback" aria-labelledby="feedback-title">
+  <div class="wrap">
+    <h2 id="feedback-title">Share feedback or a feature idea</h2>
+    <p>Basset Motion is still growing, and hearing from the people who use it helps decide what comes next. Was there something you tried to do that felt missing or awkward? Is there a feature that would make your presentations easier or more fun to build? Or did something not work the way you expected? I'd be glad to hear about it, big or small.</p>
+    <form id="feedback-form" class="feedback-form" action="https://formsubmit.co/bfb1f5aec207cd2f2831fb7f8dca5be0" method="POST">
+      <div class="field">
+        <label for="fb-topic">What's your note about? <span class="hint">(optional)</span></label>
+        <select id="fb-topic" name="Topic">
+          <option value="">Choose one (optional)</option>
+          <option>Feature idea</option>
+          <option>Something didn't work</option>
+          <option>General note</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fb-message">Your message</label>
+        <textarea id="fb-message" name="Message" rows="6" required placeholder="Tell me what you tried, what happened, or what you'd like to see."></textarea>
+      </div>
+      <div class="field">
+        <label for="fb-email">Your email <span class="hint">(optional, only if you'd like a reply)</span></label>
+        <input id="fb-email" type="email" name="Email" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="fb-website">Leave this box empty</label>
+        <input id="fb-website" type="text" name="_honey" tabindex="-1" autocomplete="off">
+      </div>
+      <input type="hidden" name="_subject" value="Basset Motion homepage feedback">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <div class="btn-row">
+        <button class="btn primary" type="submit">Send feedback</button>
+      </div>
+      <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+      <noscript><p class="hint">After you press Send feedback, a short thank-you page will confirm your note was sent.</p></noscript>
+    </form>
   </div>
 </section>
 
@@ -232,6 +271,7 @@
     <ul>
       <li><a href="./">Home</a></li>
       <li><a href="faq.html">FAQ</a></li>
+      <li><a href="#feedback">Feedback</a></li>
       <li><a href="https://bassetworks.itch.io/basset-motion">Download on itch.io</a></li>
       <li><a href="https://bassetworks.itch.io/basset-motion/devlog">Development log</a></li>
       <li><a href="https://www.youtube.com/playlist?list=PLX_K9vy8k1bM">YouTube playlist</a></li>
@@ -242,5 +282,66 @@
     <p>ProShow is a trademark of its respective owner. Basset Motion is not affiliated with or endorsed by ProShow or its owner.</p>
   </div>
 </footer>
+<script>
+(function () {
+  var form = document.getElementById('feedback-form');
+  if (!form || !window.fetch) return;
+  var status = document.getElementById('feedback-status');
+  var button = form.querySelector('button[type="submit"]');
+  var endpoint = 'https://formsubmit.co/ajax/bfb1f5aec207cd2f2831fb7f8dca5be0';
+
+  function show(text, kind) {
+    status.textContent = text;
+    status.className = 'feedback-status' + (kind ? ' ' + kind : '');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    var message = form.elements['Message'].value.trim();
+    if (!message) { form.elements['Message'].focus(); return; }
+
+    // Spam trap: pretend it worked, but don't send anything.
+    if (form.elements['_honey'].value) {
+      show('Thanks! Your note has been sent.', 'ok');
+      form.reset();
+      return;
+    }
+
+    var data = {
+      Topic: form.elements['Topic'].value || 'Not chosen',
+      Message: message,
+      _subject: 'Basset Motion homepage feedback',
+      _template: 'table',
+      _captcha: 'false'
+    };
+    var email = form.elements['Email'].value.trim();
+    if (email) { data.Email = email; data._replyto = email; }
+
+    button.disabled = true;
+    show('Sending your note…', '');
+
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+    }).then(function (r) {
+      if (r.ok && String(r.body && r.body.success) === 'true') {
+        show('Thanks! Your note has been sent.', 'ok');
+        form.reset();
+      } else {
+        throw new Error('not sent');
+      }
+    }).catch(function () {
+      show("Sorry, your note couldn't be sent just now. Please try again in a little while, or share it in the Basset Motion Facebook group.", 'err');
+    }).then(function () {
+      button.disabled = false;
+    });
+  });
+})();
+</script>
 </body>
 </html>
